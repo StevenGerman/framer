@@ -60,6 +60,7 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await expect(mapSection.locator('.map-legend')).toContainText('Vías');
     await expect(mapSection.locator('.map-legend')).toContainText('Plazas');
     await expect(mapSection.locator('.map-legend')).toContainText('Cerrajería Gonzalito');
+    await expect(mapSection.locator('#map-frame')).toHaveCSS('width', `${page.viewportSize().width}px`);
     await expect(mapSection.locator('#map')).toBeVisible();
     await expect(mapSection.locator('#place-card')).toBeHidden();
     const marker = mapSection.locator('.map-marker');
@@ -84,6 +85,14 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await closeButton.focus({ preventScroll: true });
     await page.keyboard.press('Enter');
     await expect(mapSection.locator('#place-card')).toBeHidden();
+  });
+
+  test('el marcador no rebota con movimiento reducido', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
+    const marker = page.locator('.map-marker');
+    await expect(marker).toBeVisible({ timeout: 20000 });
+    await expect(marker.locator('.marker-drop')).toHaveCSS('animation-name', 'none');
   });
 
   test('la página es responsive en móvil', async ({ page }) => {

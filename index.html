@@ -716,7 +716,6 @@
       .map-legend-swatch { width: 16px; height: 7px; }
       .map-legend-swatch.plaza, .map-legend-swatch.local { width: 12px; height: 12px; }
       .place-card { top: 170px; left: 12px; width: calc(100% - 24px); padding: 16px; }
-      .place-card { top: 76px; }
       .footer-grid { grid-template-columns: 1fr 1fr; }
       .footer-grid > div:first-child { grid-column: 1 / -1; }
       .mobile-bar {
@@ -1255,7 +1254,12 @@
       const placeCard = document.getElementById('place-card');
       const closePlaceCard = document.getElementById('place-card-close');
       const openPlaceCard = () => {
-        map.easeTo({ center: COORDS, zoom: 17, duration: 900 });
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+          map.jumpTo({ center: COORDS, zoom: 17 });
+        } else {
+          map.easeTo({ center: COORDS, zoom: 17, duration: 900 });
+        }
         placeCard.hidden = false;
         markerElement.setAttribute('aria-expanded', 'true');
       };
