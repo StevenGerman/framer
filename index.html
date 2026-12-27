@@ -112,7 +112,10 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       text-decoration: none;
+      color: inherit;
+      background: transparent;
       font-weight: 800;
+      cursor: pointer;
       transition: transform 0.2s ease, background 0.2s ease;
     }
     .header-link:hover { transform: translateY(-2px); background: rgba(255,255,255,0.07); }
@@ -181,7 +184,10 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       text-decoration: none;
+      color: inherit;
+      background: transparent;
       font-weight: 900;
+      cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .action svg { width: 20px; height: 20px; }
@@ -225,10 +231,9 @@
       padding: 0;
       cursor: pointer;
       transform: rotate(-3deg);
-      transition: transform 0.55s cubic-bezier(.2,.75,.25,1), box-shadow 0.55s ease;
+      transition: box-shadow 0.55s ease;
     }
     .key-card:hover {
-      transform: rotate(1deg) translateY(-8px) scale(1.015);
       box-shadow: 0 34px 70px rgba(5, 10, 8, 0.36);
     }
     .key-card img {
@@ -238,15 +243,12 @@
       height: 100%;
       object-fit: cover;
       pointer-events: none;
-      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2,.75,.25,1);
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 45ms linear, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .key-open { opacity: 0; transform: scale(1.05) translateX(7px); }
-    .key-card:hover .key-open,
-    .key-card:focus-visible .key-open,
-    .key-card.is-open .key-open { opacity: 1; transform: scale(1) translateX(0); }
-    .key-card:hover .key-closed,
-    .key-card:focus-visible .key-closed,
-    .key-card.is-open .key-closed { opacity: 0; transform: scale(0.96); }
+    .key-card img.is-active { opacity: 1; transform: scale(1); }
+    .key-card:hover img.is-active { transform: scale(1.025); }
     .key-caption {
       display: flex;
       align-items: center;
@@ -386,7 +388,9 @@
     .location-link svg { width: 19px; height: 19px; }
     .map-frame {
       position: relative;
-      width: 100%;
+      width: calc(100% - 48px);
+      max-width: 1500px;
+      margin: 0 auto;
       height: min(62vh, 560px);
       min-height: 380px;
       overflow: hidden;
@@ -599,9 +603,11 @@
       border: 1px solid #C9543A;
       border-radius: 6px;
       color: #B3261E;
+      background: transparent;
       font-size: 14px;
       font-weight: 800;
       text-decoration: none;
+      cursor: pointer;
     }
     .place-card-action.primary {
       background: #C9543A;
@@ -677,8 +683,16 @@
     }
     .footer-grid h2 { margin-bottom: 14px; font-family: Georgia, "Times New Roman", serif; }
     .footer-grid h3 { margin-bottom: 12px; color: var(--white); font-size: 15px; }
-    .footer-grid p, .footer-grid a { color: var(--muted); }
-    .footer-grid a { display: block; margin: 7px 0; text-decoration: none; }
+    .footer-grid p, .footer-grid a, .footer-grid button { color: var(--muted); }
+    .footer-grid a, .footer-grid button { display: block; margin: 7px 0; text-decoration: none; }
+    .footer-grid button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
     .footer-bottom {
       padding-top: 24px;
       border-top: 1px solid var(--line);
@@ -715,7 +729,7 @@
       .service-card:nth-child(2) { border-right: 0; }
       .service-card:nth-child(-n+2) { border-bottom: 1px solid #c9c5b9; }
       .hours-layout, .location-layout, .contact-layout { grid-template-columns: 1fr; gap: 38px; }
-      .map-frame { height: 460px; min-height: 420px; }
+      .map-frame { width: calc(100% - 32px); height: 460px; min-height: 420px; }
       .map-title { top: 12px; font-size: 30px; }
       .map-legend { top: 58px; left: 12px; gap: 4px; padding: 7px 8px; font-size: 10px; }
       .map-legend-item { gap: 6px; }
@@ -736,18 +750,23 @@
         background: rgba(10,18,15,0.96);
         backdrop-filter: blur(14px);
       }
-      .mobile-bar a {
+      .mobile-bar a, .mobile-bar button {
         min-height: 52px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
+        padding: 0;
         border: 1px solid var(--line);
         border-radius: 10px;
+        color: var(--white);
+        background: transparent;
+        font: inherit;
         text-decoration: none;
         font-weight: 900;
+        cursor: pointer;
       }
-      .mobile-bar a:last-child { border: 0; background: var(--green); color: #07120b; }
+      .mobile-bar a:last-child, .mobile-bar button:last-child { border: 0; background: var(--green); color: #07120b; }
     }
 
     @media (max-width: 560px) {
@@ -796,14 +815,14 @@
         Cerrajería <span>Gonzalito</span>
       </a>
       <div class="nav-actions">
-        <a class="header-link" href="tel:+549343509324">
+        <button class="header-link" type="button" data-contact-action="call">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg>
-          3435-509324
-        </a>
-        <a class="header-link header-whatsapp" href="https://wa.me/549343509324?text=Hola%2C%20necesito%20servicio%20de%20cerrajer%C3%ADa" target="_blank" rel="noopener">
+          Llamar ahora
+        </button>
+        <button class="header-link header-whatsapp" type="button" data-contact-action="whatsapp">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.96L.1 24l6.28-1.65a11.92 11.92 0 0 0 5.67 1.44h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.43-8.41Zm-8.47 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.98 1-3.63-.24-.37a9.88 9.88 0 1 1 8.38 4.61Zm5.42-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
           <span>WhatsApp</span>
-        </a>
+        </button>
       </div>
     </nav>
   </header>
@@ -816,9 +835,9 @@
           <h1 id="hero-title">Llaves y cerraduras <span>cuando hacen falta.</span></h1>
           <p class="hero-lead">Apertura de puertas, llaves con chip, cambio de cerraduras y servicio automotriz en Gonzalito y Nogoyá, Entre Ríos.</p>
           <div class="hero-actions">
-            <a class="action action-primary" href="https://wa.me/549343509324?text=Hola%2C%20necesito%20abrir%20una%20puerta%20en%20Gonzalito" target="_blank" rel="noopener">
+            <button class="action action-primary" type="button" data-contact-action="whatsapp" data-contact-message="Hola, necesito abrir una puerta en Gonzalito">
               Pedir ayuda ahora
-            </a>
+            </button>
             <a class="action action-secondary" href="#servicios">Ver servicios</a>
           </div>
         </div>
@@ -827,8 +846,10 @@
           <div class="key-orbit" aria-hidden="true"></div>
           <div class="key-stage">
             <button class="key-card" id="keyCard" type="button" aria-label="Mostrar llave con control desplegado" aria-pressed="false">
-              <img class="key-closed" src="assets/Gemini_Generated_Image_b0960a9b10c5cd6e.png" alt="Llave de auto con telemando plegada">
-              <img class="key-open" src="assets/Gemini_Generated_Image_b0960a9b10c5cd6e (1).png" alt="Llave de auto con telemando desplegada">
+              <img class="key-frame is-active" src="assets/1.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+              <img class="key-frame" src="assets/llave-media-abierto.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
+              <img class="key-frame" src="assets/3.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
+              <img class="key-frame" src="assets/4.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
             </button>
           </div>
           <div class="key-caption"><span>Llave con chip</span><strong>Programación inmediata</strong></div>
@@ -918,7 +939,7 @@
           <p><strong>Dirección:</strong> Contín y Lavalle, Nogoyá, Entre Ríos.</p>
           <p><strong>Horario:</strong> Lunes a viernes, 8:30–12:00 y 16:00–20:00; sábado, 8:30–12:00; domingos: urgencias.</p>
           <div class="place-card-actions">
-            <a class="place-card-action primary" href="tel:+543435509324" aria-label="Llamar al +54 3435 50-9324">Llamar</a>
+            <button class="place-card-action primary" type="button" data-contact-action="call" aria-label="Llamar ahora">Llamar</button>
             <a class="place-card-action" href="https://www.google.com/maps/dir/?api=1&destination=Cont%C3%ADn+y+Lavalle,+Nogoy%C3%A1,+Entre+R%C3%ADos" target="_blank" rel="noopener">Cómo llegar</a>
           </div>
         </article>
@@ -978,35 +999,105 @@
       </div>
       <div>
         <h3>Contacto</h3>
-        <a href="https://wa.me/549343509324" target="_blank" rel="noopener">WhatsApp: 3435-509324</a>
-        <a href="tel:+549343509324">Llamada: 3435-509324</a>
+        <button type="button" data-contact-action="whatsapp">WhatsApp: Llamar ahora</button>
+        <button type="button" data-contact-action="call">Llamada: Llamar ahora</button>
       </div>
     </div>
     <div class="container footer-bottom">&copy; <span id="year"></span> Cerrajería Gonzalito</div>
   </footer>
 
   <div class="mobile-bar" aria-label="Acciones rápidas">
-    <a href="tel:+549343509324" aria-label="Llamar a Cerrajería Gonzalito">Llamar</a>
-    <a href="https://wa.me/549343509324?text=Hola%2C%20necesito%20servicio%20de%20cerrajer%C3%ADa" target="_blank" rel="noopener" aria-label="Abrir WhatsApp">WhatsApp</a>
+    <button type="button" data-contact-action="call" aria-label="Llamar a Cerrajería Gonzalito">Llamar</button>
+    <button type="button" data-contact-action="whatsapp" aria-label="Abrir WhatsApp">WhatsApp</button>
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="contact-actions.js"></script>
   <script>
     const header = document.getElementById('siteHeader');
     const keyCard = document.getElementById('keyCard');
+    const keyFrames = Array.from(keyCard.querySelectorAll('.key-frame'));
     const contactForm = document.getElementById('contactForm');
     const COORDS = [-59.784233, -32.401432];
+    let activeKeyFrame = 0;
+    let keyFrameTarget = 0;
+    let keyFrameTimer = null;
+
+    const showKeyFrame = (index) => {
+      keyFrames.forEach((frame, frameIndex) => {
+        frame.classList.toggle('is-active', frameIndex === index);
+      });
+      activeKeyFrame = index;
+    };
+
+    const animateKeyTo = (target) => {
+      keyFrameTarget = target;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.clearTimeout(keyFrameTimer);
+        keyFrameTimer = null;
+        showKeyFrame(target);
+        return;
+      }
+      if (activeKeyFrame === target) {
+        window.clearTimeout(keyFrameTimer);
+        keyFrameTimer = null;
+        return;
+      }
+      if (keyFrameTimer !== null) return;
+
+      const advance = () => {
+        if (activeKeyFrame === keyFrameTarget) {
+          keyFrameTimer = null;
+          return;
+        }
+        showKeyFrame(activeKeyFrame + Math.sign(keyFrameTarget - activeKeyFrame));
+        if (activeKeyFrame === keyFrameTarget) {
+          keyFrameTimer = null;
+          return;
+        }
+        keyFrameTimer = window.setTimeout(advance, 240);
+      };
+      advance();
+    };
 
     const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 24);
     updateHeader();
     window.addEventListener('scroll', updateHeader, { passive: true });
 
     keyCard.addEventListener('click', () => {
-      const isOpen = keyCard.classList.toggle('is-open');
+      const isOpen = keyCard.getAttribute('aria-pressed') !== 'true';
+      keyCard.classList.toggle('is-open', isOpen);
       keyCard.setAttribute('aria-pressed', String(isOpen));
       keyCard.setAttribute('aria-label', isOpen
         ? 'Mostrar llave con control plegado'
         : 'Mostrar llave con control desplegado');
+      animateKeyTo(isOpen ? keyFrames.length - 1 : 0);
+    });
+
+    keyCard.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse' && keyCard.getAttribute('aria-pressed') !== 'true') {
+        animateKeyTo(keyFrames.length - 1);
+      }
+    });
+
+    keyCard.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse'
+        && keyCard.getAttribute('aria-pressed') !== 'true'
+        && document.activeElement !== keyCard) {
+        animateKeyTo(0);
+      }
+    });
+
+    keyCard.addEventListener('focus', () => {
+      if (keyCard.getAttribute('aria-pressed') !== 'true') {
+        animateKeyTo(keyFrames.length - 1);
+      }
+    });
+
+    keyCard.addEventListener('blur', () => {
+      if (keyCard.getAttribute('aria-pressed') !== 'true' && !keyCard.matches(':hover')) {
+        animateKeyTo(0);
+      }
     });
 
     contactForm.addEventListener('submit', (event) => {
@@ -1020,7 +1111,7 @@
         `Servicio: ${data.get('servicio')}`,
         `Descripción: ${data.get('descripcion')}`
       ].join('\n');
-      window.open(`https://wa.me/549343509324?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+      window.openBusinessWhatsApp(message);
     });
 
     const revealElements = document.querySelectorAll('.reveal');

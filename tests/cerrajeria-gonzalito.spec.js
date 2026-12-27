@@ -14,19 +14,124 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
 
   test('el botón de WhatsApp existe y es visible', async ({ page }) => {
     await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
-    const whatsappBtn = page.locator('a[href*="wa.me"]').first();
+    const whatsappBtn = page.locator('button[data-contact-action="whatsapp"]').first();
     await expect(whatsappBtn).toBeVisible();
   });
 
-  test('la llave 3D está presente en el hero', async ({ page }) => {
+  test('los botones de contacto generan destinos al activarse', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.open = (url) => {
+        window.__openedUrl = url;
+      };
+      const nativeClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (this.protocol === 'tel:') {
+          window.__dialUrl = this.href;
+          return;
+        }
+        nativeClick.call(this);
+      };
+    });
+    await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
+    await expect(page.locator('a[href^="tel:"], a[href*="wa.me"]')).toHaveCount(0);
+    await expect(page.locator('button[data-contact-action="call"]')).toHaveCount(4);
+    await expect(page.locator('button[data-contact-action="whatsapp"]')).toHaveCount(4);
+
+    await page.locator('button[data-contact-action="whatsapp"]').first().click();
+    let openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
+    expect(`${openedUrl.origin}${openedUrl.pathname}`).toMatch(/^https:\/\/wa\.me\/549\d{10}$/);
+    expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito un cerrajero.');
+
+    await page.locator('.action-primary[data-contact-action="whatsapp"]').click();
+    openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
+    expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito abrir una puerta en Gonzalito');
+
+    await page.locator('button[data-contact-action="call"]').first().click();
+    const dialUrl = await page.evaluate(() => window.__dialUrl);
+    expect(dialUrl).toMatch(/^tel:\+549\d{10}$/);
+
+    await page.evaluate(() => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'late-contact-button';
+      button.dataset.contactAction = 'whatsapp';
+      button.textContent = 'Contacto';
+      document.body.append(button);
+    });
+    await page.locator('#late-contact-button').click();
+    openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
+    expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito un cerrajero.');
+  });
+
+  test('el formulario usa el mismo envío y conserva sus datos en WhatsApp', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.open = (url) => {
+        window.__openedUrl = url;
+      };
+    });
+    await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
+    await page.locator('#nombre').fill('María');
+    await page.locator('#telefono').fill('3435-123456');
+    await page.locator('#servicio').selectOption({ label: 'Apertura de puerta' });
+    await page.locator('#descripcion').fill('Quedé afuera de casa');
+    await page.locator('#contactForm button[type="submit"]').click();
+
+    const openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
+    const message = openedUrl.searchParams.get('text');
+    expect(message).toContain('Nombre: María');
+    expect(message).toContain('Teléfono: 3435-123456');
+    expect(message).toContain('Servicio: Apertura de puerta');
+    expect(message).toContain('Descripción: Quedé afuera de casa');
+  });
+
+  test('la llave 3D recorre las cuatro imágenes al abrirse y cerrarse', async ({ page }) => {
     await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
     const llave = page.locator('.key-card');
+    const frames = llave.locator('.key-frame');
     await expect(llave).toBeVisible();
-    await expect(llave.locator('.key-closed')).toHaveAttribute('src', 'assets/Gemini_Generated_Image_b0960a9b10c5cd6e.png');
-    await expect(llave.locator('.key-open')).toHaveAttribute('src', 'assets/Gemini_Generated_Image_b0960a9b10c5cd6e (1).png');
-    await expect.poll(() => llave.locator('.key-open').evaluate((image) => image.naturalWidth > 0)).toBe(true);
+    await expect(frames).toHaveCount(4);
+    for (const [index, source] of ['1.jpg', 'llave-media-abierto.jpg', '3.jpg', '4.jpg'].entries()) {
+      await expect(frames.nth(index)).toHaveAttribute('src', `assets/${source}`);
+      await expect.poll(() => frames.nth(index).evaluate((image) => image.naturalWidth > 0)).toBe(true);
+    }
+    await expect(frames.nth(0)).toHaveClass(/is-active/);
+    if (page.viewportSize().width > 900) {
+      await llave.hover();
+      await expect(frames.nth(1)).toHaveClass(/is-active/);
+      await expect(frames.nth(2)).toHaveClass(/is-active/);
+      await expect(frames.nth(3)).toHaveClass(/is-active/);
+      await page.mouse.move(0, 0);
+      await expect(frames.nth(2)).toHaveClass(/is-active/);
+      await expect(frames.nth(1)).toHaveClass(/is-active/);
+      await expect(frames.nth(0)).toHaveClass(/is-active/);
+    }
     await llave.click();
     await expect(llave).toHaveClass(/is-open/);
+    await expect(llave).toHaveAttribute('aria-pressed', 'true');
+    await expect(frames.nth(1)).toHaveClass(/is-active/);
+    await expect(frames.nth(2)).toHaveClass(/is-active/);
+    await expect(frames.nth(3)).toHaveClass(/is-active/);
+    await llave.click();
+    await expect(llave).not.toHaveClass(/is-open/);
+    await expect(llave).toHaveAttribute('aria-pressed', 'false');
+    await expect(frames.nth(2)).toHaveClass(/is-active/);
+    await expect(frames.nth(1)).toHaveClass(/is-active/);
+    await expect(frames.nth(0)).toHaveClass(/is-active/);
+    await llave.focus();
+    await page.keyboard.press('Enter');
+    await expect(llave).toHaveAttribute('aria-pressed', 'true');
+    await expect(frames.nth(3)).toHaveClass(/is-active/);
+    await page.keyboard.press('Enter');
+    await expect(llave).toHaveAttribute('aria-pressed', 'false');
+    await expect(frames.nth(0)).toHaveClass(/is-active/);
+  });
+
+  test('la llave llega al estado elegido con movimiento reducido', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
+    const llave = page.locator('.key-card');
+    await llave.click();
+    await expect(llave.locator('.key-frame').nth(3)).toHaveClass(/is-active/);
     await expect(llave).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -60,7 +165,14 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await expect(mapSection.locator('.map-legend')).toContainText('Vías');
     await expect(mapSection.locator('.map-legend')).toContainText('Plazas');
     await expect(mapSection.locator('.map-legend')).toContainText('Cerrajería Gonzalito');
-    await expect(mapSection.locator('#map-frame')).toHaveCSS('width', `${page.viewportSize().width}px`);
+    const mapMargins = await mapSection.locator('#map-frame').evaluate((frame) => {
+      const bounds = frame.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      return { left: bounds.left, right: viewportWidth - bounds.right };
+    });
+    expect(mapMargins.left).toBeGreaterThan(0);
+    expect(mapMargins.right).toBeGreaterThan(0);
+    expect(Math.abs(mapMargins.left - mapMargins.right)).toBeLessThanOrEqual(1);
     await expect(mapSection.locator('#map')).toBeVisible();
     await expect(mapSection.locator('#place-card')).toBeHidden();
     const marker = mapSection.locator('.map-marker');
@@ -81,7 +193,8 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await expect(mapSection.locator('#place-card')).toContainText('domingos: urgencias');
     const closeButton = mapSection.locator('#place-card-close');
     await expect(closeButton).toBeFocused();
-    await expect(mapSection.locator('#place-card a[href="tel:+543435509324"]')).toHaveText('Llamar');
+    await expect(mapSection.locator('#place-card button[data-contact-action="call"]')).toHaveText('Llamar');
+    await expect(mapSection.locator('#place-card button[data-contact-action="call"]')).toHaveAttribute('aria-label', 'Llamar ahora');
     await expect(mapSection.locator('#place-card a[href*="google.com/maps/dir"]')).toHaveText('Cómo llegar');
     await page.keyboard.press('Enter');
     await expect(mapSection.locator('#place-card')).toBeHidden();
