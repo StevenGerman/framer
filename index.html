@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111c18">
+  <meta name="description" content="Cerrajería Gonzalito: apertura de puertas, llaves, cerraduras y servicio automotriz en Nogoyá, Entre Ríos.">
+  <title>Cerrajería Gonzalito - Nogoyá, Entre Ríos</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #111c18;
+      --ink-soft: #1b2a24;
+      --paper: #f3efe6;
+      --paper-soft: #e9e3d6;
+      --brass: #f2b84b;
+      --brass-bright: #ffd37a;
+      --green: #25d366;
+      --white: #fffdf7;
+      --muted: #b8c1bb;
+      --line: rgba(255, 253, 247, 0.14);
+      --shadow: 0 24px 60px rgba(5, 10, 8, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--ink);
+      color: var(--white);
+      font-family: "Segoe UI", Aptos, sans-serif;
+      line-height: 1.55;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(242, 184, 75, 0.12), transparent 22rem),
+        radial-gradient(circle at 12% 72%, rgba(65, 112, 91, 0.12), transparent 26rem);
+    }
+    img { max-width: 100%; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible {
+      outline: 3px solid var(--brass-bright);
+      outline-offset: 4px;
+    }
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 3000;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--brass);
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .skip-link:focus { top: 16px; }
+    .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1000;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .site-header.scrolled {
+      background: rgba(17, 28, 24, 0.94);
+      border-color: var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(242, 184, 75, 0.58);
+      border-radius: 50%;
+      color: var(--brass);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .brand span { color: var(--brass); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .header-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .header-link:hover { transform: translateY(-2px); background: rgba(255,255,255,0.07); }
+    .header-link svg { width: 18px; height: 18px; }
+    .header-whatsapp { border-color: transparent; background: var(--green); color: #07120b; }
+
+    .hero {
+      min-height: 720px;
+      display: grid;
+      align-items: center;
+      padding: 128px 0 72px;
+      border-bottom: 1px solid var(--line);
+      isolation: isolate;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+      align-items: center;
+      gap: 54px;
+    }
+    .hero-copy { max-width: 650px; }
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      padding: 8px 12px;
+      border: 1px solid rgba(242, 184, 75, 0.48);
+      border-radius: 999px;
+      background: rgba(242, 184, 75, 0.08);
+      color: var(--brass-bright);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .availability-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(37, 211, 102, 0.12);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .hero h1 {
+      max-width: 620px;
+      margin-bottom: 22px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 6vw, 82px);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+    }
+    .hero h1 span { display: block; color: var(--brass); }
+    .hero-lead {
+      max-width: 590px;
+      margin: 0 0 30px;
+      color: #d8dfdb;
+      font-size: 19px;
+    }
+    .hero-actions { display: flex; gap: 12px; align-items: center; }
+    .action {
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 900;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .action svg { width: 20px; height: 20px; }
+    .action-primary {
+      border-color: var(--brass);
+      background: var(--brass);
+      color: var(--ink);
+      box-shadow: 0 14px 34px rgba(242, 184, 75, 0.18);
+    }
+    .action-primary:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(242, 184, 75, 0.28); }
+    .action-secondary { background: rgba(255,255,255,0.04); }
+    .action-secondary:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+
+    .key-showcase { position: relative; min-width: 0; }
+    .key-orbit {
+      position: absolute;
+      inset: 8% -4%;
+      border: 1px solid rgba(242, 184, 75, 0.13);
+      border-radius: 50%;
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+    .key-stage {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 0.82;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+    }
+    .key-card {
+      position: relative;
+      width: 88%;
+      height: 88%;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.58);
+      border-radius: 24px;
+      background: #ece9df;
+      box-shadow: var(--shadow);
+      padding: 0;
+      cursor: pointer;
+      transform: rotate(-3deg);
+      transition: transform 0.55s cubic-bezier(.2,.75,.25,1), box-shadow 0.55s ease;
+    }
+    .key-card:hover {
+      transform: rotate(1deg) translateY(-8px) scale(1.015);
+      box-shadow: 0 34px 70px rgba(5, 10, 8, 0.36);
+    }
+    .key-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2,.75,.25,1);
+    }
+    .key-open { opacity: 0; transform: scale(1.05) translateX(7px); }
+    .key-card:hover .key-open,
+    .key-card:focus-visible .key-open,
+    .key-card.is-open .key-open { opacity: 1; transform: scale(1) translateX(0); }
+    .key-card:hover .key-closed,
+    .key-card:focus-visible .key-closed,
+    .key-card.is-open .key-closed { opacity: 0; transform: scale(0.96); }
+    .key-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 88%;
+      margin: -8px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .key-caption strong { color: var(--brass-bright); }
+
+    .section { padding: 104px 0; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 30px;
+      margin-bottom: 38px;
+    }
+    .section-header h2 {
+      max-width: 650px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+    .section-header p { max-width: 360px; margin: 0; color: var(--muted); }
+    .services { background: var(--paper); color: var(--ink); }
+    .services .section-header p { color: #647168; }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid #c9c5b9;
+      border-bottom: 1px solid #c9c5b9;
+    }
+    .service-card {
+      min-height: 270px;
+      padding: 34px 26px;
+      border-right: 1px solid #c9c5b9;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .service-card:last-child { border-right: 0; }
+    .service-card:hover { background: #fffdf7; transform: translateY(-6px); }
+    .service-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 42px;
+      border: 1px solid #b4b8ad;
+      border-radius: 50%;
+    }
+    .service-icon svg { width: 22px; height: 22px; }
+    .service-card h3 { margin-bottom: 10px; font-size: 20px; }
+    .service-card p { margin: 0; color: #647168; font-size: 15px; }
+
+    .hours-layout {
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 70px;
+      align-items: start;
+    }
+    .hours-layout h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+    .hours-list { border-top: 1px solid var(--line); }
+    .hour-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      min-height: 98px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hour-day { color: var(--muted); }
+    .hour-time { text-align: right; font-size: 20px; font-weight: 900; }
+    .hour-time span { display: block; }
+    .hour-row.emergency .hour-day, .hour-row.emergency .hour-time { color: var(--brass-bright); }
+
+    .location-section {
+      overflow: hidden;
+      background: #dcd6c8;
+      color: var(--ink);
+    }
+    .location-layout {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .location-copy h2 {
+      margin-bottom: 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+    .location-copy p { max-width: 390px; color: #59665e; }
+    .location-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0;
+    }
+    .location-tags span {
+      padding: 8px 10px;
+      border: 1px solid #b4b8ad;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .location-tags .location-reference {
+      border-color: #a7b99c;
+      background: #dce8d5;
+    }
+    .location-link {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      border: 1px solid #9da699;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 900;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .location-link:hover { transform: translateY(-2px); background: var(--white); }
+    .location-link svg { width: 19px; height: 19px; }
+    .map-frame {
+      position: relative;
+      width: 100%;
+      height: min(62vh, 560px);
+      min-height: 380px;
+      overflow: hidden;
+      background: #EFC9A0;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+    .maplibregl-ctrl-attrib {
+      color: #B3261E !important;
+      background: rgba(251, 235, 216, 0.96) !important;
+      font-size: 12px !important;
+      border: 1px solid #C9543A;
+      border-radius: 4px;
+    }
+    .maplibregl-ctrl-attrib a { color: #B3261E !important; }
+    .maplibregl-ctrl button { min-width: 36px; min-height: 36px; }
+    .maplibregl-ctrl-group {
+      overflow: hidden;
+      border: 1px solid #C9543A !important;
+      border-radius: 6px !important;
+      background: #FBEBD8 !important;
+      box-shadow: 0 3px 10px rgba(95, 42, 28, 0.18) !important;
+    }
+    .maplibregl-ctrl-group button { background-color: #FBEBD8 !important; }
+    .maplibregl-ctrl-group button + button { border-top: 1px solid rgba(201, 84, 58, 0.35) !important; }
+    .maplibregl-marker { z-index: 2; }
+    .map-title {
+      position: absolute;
+      z-index: 4;
+      top: 14px;
+      left: 50%;
+      margin: 0;
+      transform: translateX(-50%);
+      color: #B3261E;
+      font-family: "UnifrakturMaguntia", Georgia, serif;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 400;
+      line-height: 1;
+      text-shadow: 0 1px 0 #FBEBD8, 0 2px 6px rgba(95, 42, 28, 0.2);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .map-legend {
+      position: absolute;
+      z-index: 4;
+      top: 14px;
+      left: 14px;
+      display: grid;
+      gap: 7px;
+      padding: 11px 13px;
+      border: 1px solid #C9543A;
+      border-radius: 6px;
+      background: rgba(251, 235, 216, 0.97);
+      color: #B3261E;
+      font-family: "Noto Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .map-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .map-legend-swatch {
+      width: 19px;
+      height: 9px;
+      flex: 0 0 auto;
+      border: 1px solid #C9543A;
+      background: #FBEBD8;
+    }
+    .map-legend-swatch.rail {
+      height: 0;
+      border: 0;
+      border-top: 2px dashed #C9543A;
+      background: none;
+    }
+    .map-legend-swatch.plaza {
+      width: 14px;
+      height: 14px;
+      border-color: #C48E19;
+      border-radius: 2px;
+      background: #E8B23A;
+    }
+    .map-legend-swatch.local {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #C9543A;
+      border-radius: 50%;
+      background: #E8B23A;
+    }
+    .map-marker {
+      width: 80px;
+      height: 98px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: visible;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .marker-drop {
+      position: relative;
+      display: block;
+      width: 80px;
+      height: 80px;
+      overflow: visible;
+      border: 4px solid #C9543A;
+      border-radius: 50%;
+      background: #E5B88C;
+      box-shadow: 0 0 0 3px #E8B23A, 0 8px 22px rgba(95, 42, 28, 0.36);
+      animation: markerDrop 720ms cubic-bezier(.2,.75,.35,1.25) both;
+    }
+    .marker-drop::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      bottom: -18px;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-right: 13px solid transparent;
+      border-top: 18px solid #C9543A;
+      border-bottom: 0;
+      border-left: 13px solid transparent;
+      filter: drop-shadow(0 3px 2px rgba(95, 42, 28, 0.25));
+    }
+    .marker-drop img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .map-marker.photo-missing .marker-drop::before {
+      content: "G";
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #B3261E;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 800;
+    }
+    @keyframes markerDrop {
+      0% { opacity: 0; transform: translateY(-44px) scale(.8); }
+      62% { opacity: 1; transform: translateY(7px) scale(1.03); }
+      82% { transform: translateY(-4px) scale(.99); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .place-card[hidden] { display: none; }
+    .place-card {
+      position: absolute;
+      z-index: 5;
+      left: 16px;
+      top: 86px;
+      width: min(340px, calc(100% - 36px));
+      padding: 20px;
+      border: 1px solid #C9543A;
+      border-radius: 8px;
+      background: #FBEBD8;
+      color: #4D251E;
+      box-shadow: 0 14px 34px rgba(95, 42, 28, 0.24);
+    }
+    .place-card h3 { margin: 0 36px 12px 0; font-size: 20px; }
+    .place-card p { margin: 8px 0; font-size: 14px; }
+    .place-card-close {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #B3261E;
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .place-card-close:hover { background: rgba(201, 84, 58, 0.12); }
+    .place-card-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 16px;
+    }
+    .place-card-action {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      padding: 10px 12px;
+      border: 1px solid #C9543A;
+      border-radius: 6px;
+      color: #B3261E;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .place-card-action.primary {
+      background: #C9543A;
+      color: #FFF5E9;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marker-drop { animation: none; }
+    }
+
+    .contact-section { background: var(--ink-soft); }
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .contact-copy h2 {
+      margin-bottom: 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+    .contact-copy p { max-width: 430px; color: var(--muted); }
+    .contact-card {
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+      box-shadow: var(--shadow);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      color: #dfe5e1;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      background: #111d18;
+      color: var(--white);
+      padding: 13px 14px;
+    }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--brass);
+    }
+    .submit-button {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--brass);
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .submit-button:hover { transform: translateY(-2px); background: var(--brass-bright); }
+
+    footer { padding: 58px 0 28px; background: #0a120f; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr 0.8fr;
+      gap: 50px;
+      padding-bottom: 44px;
+    }
+    .footer-grid h2 { margin-bottom: 14px; font-family: Georgia, "Times New Roman", serif; }
+    .footer-grid h3 { margin-bottom: 12px; color: var(--white); font-size: 15px; }
+    .footer-grid p, .footer-grid a { color: var(--muted); }
+    .footer-grid a { display: block; margin: 7px 0; text-decoration: none; }
+    .footer-bottom {
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: #7f8c85;
+      font-size: 13px;
+    }
+    .mobile-bar { display: none; }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.75,.25,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      body { padding-bottom: 72px; }
+      .container { width: min(100% - 32px, 680px); }
+      .site-header { height: 68px; }
+      .nav-actions .header-link:first-child { display: none; }
+      .brand { font-size: 20px; }
+      .hero { min-height: auto; padding: 104px 0 64px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 38px; }
+      .hero-copy { text-align: center; margin: 0 auto; }
+      .availability { margin-left: auto; margin-right: auto; }
+      .hero h1 { max-width: none; font-size: clamp(43px, 13vw, 64px); }
+      .hero-lead { margin-left: auto; margin-right: auto; font-size: 17px; }
+      .hero-actions { justify-content: center; }
+      .key-stage { max-width: 430px; }
+      .section { padding: 76px 0; }
+      .section-header { display: block; }
+      .section-header p { margin-top: 18px; }
+      .service-grid { grid-template-columns: 1fr 1fr; }
+      .service-card:nth-child(2) { border-right: 0; }
+      .service-card:nth-child(-n+2) { border-bottom: 1px solid #c9c5b9; }
+      .hours-layout, .location-layout, .contact-layout { grid-template-columns: 1fr; gap: 38px; }
+      .map-frame { height: 460px; min-height: 420px; }
+      .map-title { top: 12px; font-size: 30px; }
+      .map-legend { top: 58px; left: 12px; gap: 4px; padding: 7px 8px; font-size: 10px; }
+      .map-legend-item { gap: 6px; }
+      .map-legend-swatch { width: 16px; height: 7px; }
+      .map-legend-swatch.plaza, .map-legend-swatch.local { width: 12px; height: 12px; }
+      .place-card { top: 170px; left: 12px; width: calc(100% - 24px); padding: 16px; }
+      .place-card { top: 76px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid > div:first-child { grid-column: 1 / -1; }
+      .mobile-bar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 1200;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border-top: 1px solid rgba(255,255,255,0.12);
+        background: rgba(10,18,15,0.96);
+        backdrop-filter: blur(14px);
+      }
+      .mobile-bar a {
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 900;
+      }
+      .mobile-bar a:last-child { border: 0; background: var(--green); color: #07120b; }
+    }
+
+    @media (max-width: 560px) {
+      .container { width: calc(100% - 24px); }
+      .brand-mark { width: 34px; height: 34px; }
+      .header-whatsapp span { display: none; }
+      .header-whatsapp { width: 44px; height: 44px; justify-content: center; padding: 0; }
+      .hero h1 { font-size: clamp(40px, 13.5vw, 58px); }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .action { width: 100%; }
+      .key-stage { max-width: 360px; }
+      .key-caption { font-size: 12px; }
+      .service-grid { grid-template-columns: 1fr; }
+      .service-card { min-height: 220px; border-right: 0; border-bottom: 1px solid #c9c5b9; }
+      .service-card:last-child { border-bottom: 0; }
+      .service-icon { margin-bottom: 28px; }
+      .hour-row { grid-template-columns: 1fr; gap: 4px; padding: 18px 0; }
+      .hour-time { text-align: left; }
+      .contact-card { padding: 20px 16px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-grid > div:first-child { grid-column: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido principal</a>
+
+  <header class="site-header" id="siteHeader">
+    <nav class="container nav" aria-label="Navegación principal">
+      <a class="brand" href="#" aria-label="Cerrajería Gonzalito, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h12a3 3 0 0 1 3 3v6H8a4 4 0 0 1-4-4V7Z"/><circle cx="16" cy="17" r="3"/><path d="M16 14v-2"/></svg>
+        </span>
+        Cerrajería <span>Gonzalito</span>
+      </a>
+      <div class="nav-actions">
+        <a class="header-link" href="tel:+549343509324">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg>
+          3435-509324
+        </a>
+        <a class="header-link header-whatsapp" href="https://wa.me/549343509324?text=Hola%2C%20necesito%20servicio%20de%20cerrajer%C3%ADa" target="_blank" rel="noopener">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.96L.1 24l6.28-1.65a11.92 11.92 0 0 0 5.67 1.44h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.43-8.41Zm-8.47 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.98 1-3.63-.24-.37a9.88 9.88 0 1 1 8.38 4.61Zm5.42-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="availability"><span class="availability-dot" aria-hidden="true"></span> Emergencias los domingos y feriados</div>
+          <h1 id="hero-title">Llaves y cerraduras <span>cuando hacen falta.</span></h1>
+          <p class="hero-lead">Apertura de puertas, llaves con chip, cambio de cerraduras y servicio automotriz en Gonzalito y Nogoyá, Entre Ríos.</p>
+          <div class="hero-actions">
+            <a class="action action-primary" href="https://wa.me/549343509324?text=Hola%2C%20necesito%20abrir%20una%20puerta%20en%20Gonzalito" target="_blank" rel="noopener">
+              Pedir ayuda ahora
+            </a>
+            <a class="action action-secondary" href="#servicios">Ver servicios</a>
+          </div>
+        </div>
+
+        <div class="key-showcase" aria-label="Llave con telemando">
+          <div class="key-orbit" aria-hidden="true"></div>
+          <div class="key-stage">
+            <button class="key-card" id="keyCard" type="button" aria-label="Mostrar llave con control desplegado" aria-pressed="false">
+              <img class="key-closed" src="assets/Gemini_Generated_Image_b0960a9b10c5cd6e.png" alt="Llave de auto con telemando plegada">
+              <img class="key-open" src="assets/Gemini_Generated_Image_b0960a9b10c5cd6e (1).png" alt="Llave de auto con telemando desplegada">
+            </button>
+          </div>
+          <div class="key-caption"><span>Llave con chip</span><strong>Programación inmediata</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section services" id="servicios" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 id="services-title">La solución adecuada, sin vueltas.</h2>
+          <p>Atención domiciliaria y automotriz para hogares y vehículos en la zona de Gonzalito y Nogoyá.</p>
+        </div>
+        <div class="service-grid reveal">
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="14" height="20" rx="1"/><circle cx="14" cy="12" r="1"/><path d="M17 6h4v16"/></svg></div>
+            <h3>Apertura de puertas</h3>
+            <p>Ingreso sin romper la cerradura cuando quedó fuera de su vivienda.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7"/><path d="M5 10v11h14V10"/><rect x="10" y="14" width="4" height="7"/></svg></div>
+            <h3>Cerrajería domiciliaria</h3>
+            <p>Cambio de cerraduras, reparaciones e instalación de seguridad.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16l2-6h14l2 6v4h-3v-2H6v2H3v-4Z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg></div>
+            <h3>Cerrajería automotriz</h3>
+            <p>Apertura de vehículos, llaves con chip y controles remotos.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="14" r="3"/><path d="M10 14h11M17 14v3M20 14v2"/></svg></div>
+            <h3>Programación de llaves</h3>
+            <p>Duplicado y reprogramación de llaves codificadas para autos modernos.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="horarios" aria-labelledby="hours-title">
+      <div class="container hours-layout">
+        <h2 id="hours-title" class="reveal">Horarios claros.</h2>
+        <div class="hours-list reveal">
+          <div class="hour-row">
+            <div class="hour-day">Lunes a viernes</div>
+            <div class="hour-time"><span>8:30–12:00</span><span>16:00–20:00</span></div>
+          </div>
+          <div class="hour-row">
+            <div class="hour-day">Sábados</div>
+            <div class="hour-time"><span>8:30–12:00</span></div>
+          </div>
+          <div class="hour-row emergency">
+            <div class="hour-day">Domingos y feriados</div>
+            <div class="hour-time"><span>Emergencias 24 h</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section location-section" id="como-llegar" aria-labelledby="location-title">
+      <div class="container">
+        <div class="location-copy reveal">
+          <h2 id="location-title">Cerca del centro de Nogoyá.</h2>
+          <p>Estamos en calle Contín y Lavalle, a pocas cuadras de la Plaza Centenario.</p>
+          <div class="location-tags" aria-label="Zonas de atención">
+            <span>Contín y Lavalle</span>
+            <span>Zona céntrica</span>
+            <span class="location-reference">Plaza Centenario · área verde</span>
+          </div>
+          <a class="location-link" href="https://www.google.com/maps/dir/?api=1&destination=Cont%C3%ADn+y+Lavalle,+Nogoy%C3%A1,+Entre+R%C3%ADos" target="_blank" rel="noopener">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12A7 7 0 1 0 5 10c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Cómo llegar
+          </a>
+        </div>
+      </div>
+      <div class="map-frame" id="map-frame">
+        <div id="map" role="region" aria-label="Mapa interactivo de Cerrajería Gonzalito"></div>
+        <h3 class="map-title">Nogoyá</h3>
+        <div class="map-legend" aria-label="Referencias del mapa">
+          <span class="map-legend-item"><span class="map-legend-swatch" aria-hidden="true"></span>Calles</span>
+          <span class="map-legend-item"><span class="map-legend-swatch rail" aria-hidden="true"></span>Vías</span>
+          <span class="map-legend-item"><span class="map-legend-swatch plaza" aria-hidden="true"></span>Plazas</span>
+          <span class="map-legend-item"><span class="map-legend-swatch local" aria-hidden="true"></span>Cerrajería Gonzalito</span>
+        </div>
+        <article class="place-card" id="place-card" aria-labelledby="place-card-title" hidden>
+          <button class="place-card-close" id="place-card-close" type="button" aria-label="Cerrar información del local">×</button>
+          <h3 id="place-card-title">Cerrajería Gonzalito</h3>
+          <p><strong>Dirección:</strong> Contín y Lavalle, Nogoyá, Entre Ríos.</p>
+          <p><strong>Horario:</strong> Lunes a viernes, 8:30–12:00 y 16:00–20:00; sábado, 8:30–12:00; domingos: urgencias.</p>
+          <div class="place-card-actions">
+            <a class="place-card-action primary" href="tel:+543435509324" aria-label="Llamar al +54 3435 50-9324">Llamar</a>
+            <a class="place-card-action" href="https://www.google.com/maps/dir/?api=1&destination=Cont%C3%ADn+y+Lavalle,+Nogoy%C3%A1,+Entre+R%C3%ADos" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contacto" aria-labelledby="contact-title">
+      <div class="container contact-layout">
+        <div class="contact-copy reveal">
+          <h2 id="contact-title">Contanos qué necesitás.</h2>
+          <p>Prepará la solicitud y continuá directamente por WhatsApp. Es la forma más rápida de compartir el problema y recibir una respuesta.</p>
+        </div>
+        <form class="contact-card reveal" id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required>
+            </div>
+            <div class="form-group">
+              <label for="telefono">Teléfono</label>
+              <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="3435-123456" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="servicio">Tipo de servicio</label>
+            <select id="servicio" name="servicio" required>
+              <option value="">Seleccioná una opción</option>
+              <option value="Apertura de puerta">Apertura de puerta</option>
+              <option value="Cambio o reparación de cerradura">Cambio o reparación de cerradura</option>
+              <option value="Duplicado de llaves">Duplicado de llaves</option>
+              <option value="Llave con chip para auto">Llave con chip para auto</option>
+              <option value="Otro servicio">Otro servicio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" placeholder="Ej: quedé fuera de casa en Gonzalito..." required></textarea>
+          </div>
+          <button class="submit-button" type="submit">Continuar por WhatsApp</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <h2>Cerrajería Gonzalito</h2>
+        <p>Calle Contin esquina Lavalle, Nogoyá, Entre Ríos.</p>
+      </div>
+      <div>
+        <h3>Secciones</h3>
+        <a href="#main">Inicio</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#horarios">Horarios</a>
+        <a href="#como-llegar">Cómo llegar</a>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <a href="https://wa.me/549343509324" target="_blank" rel="noopener">WhatsApp: 3435-509324</a>
+        <a href="tel:+549343509324">Llamada: 3435-509324</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">&copy; <span id="year"></span> Cerrajería Gonzalito</div>
+  </footer>
+
+  <div class="mobile-bar" aria-label="Acciones rápidas">
+    <a href="tel:+549343509324" aria-label="Llamar a Cerrajería Gonzalito">Llamar</a>
+    <a href="https://wa.me/549343509324?text=Hola%2C%20necesito%20servicio%20de%20cerrajer%C3%ADa" target="_blank" rel="noopener" aria-label="Abrir WhatsApp">WhatsApp</a>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script>
+    const header = document.getElementById('siteHeader');
+    const keyCard = document.getElementById('keyCard');
+    const contactForm = document.getElementById('contactForm');
+    const COORDS = [-59.784233, -32.401432];
+
+    const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 24);
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+
+    keyCard.addEventListener('click', () => {
+      const isOpen = keyCard.classList.toggle('is-open');
+      keyCard.setAttribute('aria-pressed', String(isOpen));
+      keyCard.setAttribute('aria-label', isOpen
+        ? 'Mostrar llave con control plegado'
+        : 'Mostrar llave con control desplegado');
+    });
+
+    contactForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!contactForm.reportValidity()) return;
+      const data = new FormData(contactForm);
+      const message = [
+        'Hola, necesito servicio de cerrajería.',
+        `Nombre: ${data.get('nombre')}`,
+        `Teléfono: ${data.get('telefono')}`,
+        `Servicio: ${data.get('servicio')}`,
+        `Descripción: ${data.get('descripcion')}`
+      ].join('\n');
+      window.open(`https://wa.me/549343509324?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    });
+
+    const revealElements = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14 });
+      revealElements.forEach((element) => revealObserver.observe(element));
+    } else {
+      revealElements.forEach((element) => element.classList.add('visible'));
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    if (window.maplibregl) {
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: COORDS,
+        zoom: 16,
+        pitch: 0,
+        bearing: 0,
+        cooperativeGestures: true,
+        attributionControl: false
+      });
+
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
+
+      map.on('load', () => {
+        map.getStyle().layers.forEach((layer) => {
+          const id = layer.id.toLowerCase();
+          const sourceLayer = (layer['source-layer'] || '').toLowerCase();
+          const isWater = /water|waterway/.test(id) || /water|waterway/.test(sourceLayer);
+          const isGreen = /park|wood|grass|forest|garden|meadow/.test(id)
+            || /park/.test(sourceLayer)
+            || (sourceLayer === 'landuse' && /landuse_(pitch|track)/.test(id));
+          const isRail = layer.type === 'line' && /rail/.test(id);
+          const isRoad = layer.type === 'line' && sourceLayer === 'transportation' && !isRail;
+          const isBuilding = layer.type === 'fill' && sourceLayer === 'building';
+
+          if (layer.type === 'background') {
+            try {
+              map.setPaintProperty(layer.id, 'background-color', '#EFC9A0');
+            } catch (error) {
+              console.warn(`No se pudo recolorear la capa ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'fill') {
+            const color = isBuilding ? '#E5B88C' : isWater ? '#C7D5CB' : isGreen ? '#E8B23A' : '#EFC9A0';
+            try {
+              map.setPaintProperty(layer.id, 'fill-color', color);
+            } catch (error) {
+              console.warn(`No se pudo recolorear la capa ${layer.id}:`, error);
+            }
+          }
+
+          if (isBuilding) {
+            try {
+              map.setPaintProperty(layer.id, 'fill-outline-color', '#D5A678');
+            } catch (error) {
+              console.warn(`No se pudo perfilar el edificio ${layer.id}:`, error);
+            }
+
+            try {
+              map.setLayerZoomRange(layer.id, typeof layer.minzoom === 'number' ? layer.minzoom : 0, 24);
+            } catch (error) {
+              console.warn(`No se pudo mantener en 2D la capa ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'fill-extrusion') {
+            try {
+              map.setLayoutProperty(layer.id, 'visibility', 'none');
+            } catch (error) {
+              console.warn(`No se pudo ocultar la capa 3D ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'line' && isRail) {
+            try {
+              map.setPaintProperty(layer.id, 'line-color', '#C9543A');
+            } catch (error) {
+              console.warn(`No se pudo colorear la vía ${layer.id}:`, error);
+            }
+
+            try {
+              map.setPaintProperty(layer.id, 'line-dasharray', [2, 2]);
+            } catch (error) {
+              console.warn(`No se pudo trazar la vía ${layer.id} de forma discontinua:`, error);
+            }
+          } else if (layer.type === 'line' && isWater) {
+            try {
+              map.setPaintProperty(layer.id, 'line-color', '#C7D5CB');
+            } catch (error) {
+              console.warn(`No se pudo recolorear la capa ${layer.id}:`, error);
+            }
+          } else if (layer.type === 'line' && isGreen) {
+            try {
+              map.setPaintProperty(layer.id, 'line-color', '#C48E19');
+            } catch (error) {
+              console.warn(`No se pudo perfilar la plaza ${layer.id}:`, error);
+            }
+          } else if (isRoad) {
+            try {
+              map.setPaintProperty(layer.id, 'line-color', /casing/.test(id) ? '#C9543A' : '#FBEBD8');
+            } catch (error) {
+              console.warn(`No se pudo recolorear la calle ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'line' && id === 'road_minor_casing') {
+            try {
+              map.setPaintProperty(layer.id, 'line-width', ['interpolate', ['linear'], ['zoom'], 12, 3, 14, 4, 16, 5, 20, 9]);
+            } catch (error) {
+              console.warn(`No se pudo ajustar el borde de las calles ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'line' && id === 'road_minor') {
+            try {
+              map.setPaintProperty(layer.id, 'line-width', ['interpolate', ['linear'], ['zoom'], 12, 2, 14, 3, 16, 4, 20, 8]);
+            } catch (error) {
+              console.warn(`No se pudo ajustar el ancho de las calles ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'symbol' && sourceLayer === 'poi') {
+            try {
+              map.setLayoutProperty(layer.id, 'visibility', 'none');
+            } catch (error) {
+              console.warn(`No se pudo ocultar el icono ajeno de la capa ${layer.id}:`, error);
+            }
+          }
+
+          if (layer.type === 'symbol' && sourceLayer === 'transportation_name' && /^highway-name-/.test(id)) {
+            try {
+              map.setLayoutProperty(layer.id, 'text-font', ['Noto Sans Bold']);
+            } catch (error) {
+              console.warn(`No se pudo cambiar la fuente del rótulo ${layer.id}:`, error);
+            }
+
+            try {
+              map.setLayoutProperty(layer.id, 'text-transform', 'uppercase');
+            } catch (error) {
+              console.warn(`No se pudo convertir a mayúsculas el rótulo ${layer.id}:`, error);
+            }
+
+            try {
+              map.setPaintProperty(layer.id, 'text-color', '#B3261E');
+            } catch (error) {
+              console.warn(`No se pudo recolorear el rótulo ${layer.id}:`, error);
+            }
+
+            try {
+              map.setPaintProperty(layer.id, 'text-halo-color', '#EFC9A0');
+            } catch (error) {
+              console.warn(`No se pudo perfilar el rótulo ${layer.id}:`, error);
+            }
+
+            try {
+              map.setPaintProperty(layer.id, 'text-halo-width', 1.25);
+            } catch (error) {
+              console.warn(`No se pudo ajustar el contorno del rótulo ${layer.id}:`, error);
+            }
+          }
+        });
+
+        const namedStreet = (names) => ['any', ...names.map((name) => [
+          'in',
+          name,
+          ['downcase', ['coalesce', ['get', 'name'], ['get', 'name:latin'], '']]
+        ])];
+        const priorityStreetFilter = ['all',
+          ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false],
+          ['any', namedStreet(['contin', 'contín']), namedStreet(['lavalle'])]
+        ];
+        const firstSymbolLayer = map.getStyle().layers.find((layer) => layer.type === 'symbol');
+        try {
+          map.addLayer({
+            id: 'priority-streets-casing',
+            type: 'line',
+            source: 'openmaptiles',
+            'source-layer': 'transportation_name',
+            filter: priorityStreetFilter,
+            minzoom: 14,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#B3261E',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 5, 14, 7, 16, 9, 20, 16]
+            }
+          }, firstSymbolLayer && firstSymbolLayer.id);
+          map.addLayer({
+            id: 'priority-streets-highlight',
+            type: 'line',
+            source: 'openmaptiles',
+            'source-layer': 'transportation_name',
+            filter: priorityStreetFilter,
+            minzoom: 14,
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#FBEBD8',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 12, 3, 14, 4, 16, 5, 20, 12]
+            }
+          }, firstSymbolLayer && firstSymbolLayer.id);
+        } catch (error) {
+          console.error('No se pudieron destacar las calles Contin y Lavalle:', error);
+        }
+      });
+      map.on('error', (event) => console.error('Error al cargar el mapa:', event.error));
+
+      const markerElement = document.createElement('button');
+      markerElement.type = 'button';
+      markerElement.className = 'map-marker';
+      markerElement.setAttribute('aria-label', 'Ver información de Cerrajería Gonzalito');
+      markerElement.setAttribute('aria-controls', 'place-card');
+      markerElement.setAttribute('aria-expanded', 'false');
+
+      const markerDrop = document.createElement('span');
+      markerDrop.className = 'marker-drop';
+      const markerPhoto = document.createElement('img');
+      markerPhoto.src = 'assets/logomaps.jpg';
+      markerPhoto.alt = '';
+      markerPhoto.addEventListener('error', () => {
+        markerElement.classList.add('photo-missing');
+        console.warn('No se encontró assets/logomaps.jpg; se muestra un marcador alternativo.');
+      }, { once: true });
+      markerDrop.append(markerPhoto);
+      markerElement.append(markerDrop);
+
+      const placeCard = document.getElementById('place-card');
+      const closePlaceCard = document.getElementById('place-card-close');
+      const openPlaceCard = () => {
+        map.easeTo({ center: COORDS, zoom: 17, duration: 900 });
+        placeCard.hidden = false;
+        markerElement.setAttribute('aria-expanded', 'true');
+      };
+      const hidePlaceCard = () => {
+        placeCard.hidden = true;
+        markerElement.setAttribute('aria-expanded', 'false');
+        markerElement.focus();
+      };
+
+      markerElement.addEventListener('click', openPlaceCard);
+      closePlaceCard.addEventListener('click', hidePlaceCard);
+      new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
+        .setLngLat(COORDS)
+        .addTo(map);
+      markerElement.setAttribute('aria-label', 'Ver información de Cerrajería Gonzalito');
+    } else {
+      console.error('MapLibre GL JS no está disponible; no se pudo inicializar el mapa.');
+    }
+  </script>
+</body>
+</html>
