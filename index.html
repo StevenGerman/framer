@@ -201,55 +201,48 @@
     .action-secondary { background: rgba(255,255,255,0.04); }
     .action-secondary:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
 
-    .key-showcase { position: relative; min-width: 0; }
-    .key-orbit {
+    .hero-showcase { position: relative; min-width: 0; }
+    .hero-orbit {
       position: absolute;
-      inset: 8% -4%;
+      inset: 8% 4%;
       border: 1px solid rgba(242, 184, 75, 0.13);
       border-radius: 50%;
       transform: rotate(-8deg);
       pointer-events: none;
     }
-    .key-stage {
+    .hero-photo-stage {
       width: 100%;
       max-width: 500px;
-      aspect-ratio: 1 / 0.82;
+      aspect-ratio: 4 / 3;
       margin: 0 auto;
       display: grid;
       place-items: center;
-      perspective: 1200px;
     }
-    .key-card {
+    .hero-local-photo {
       position: relative;
-      width: 88%;
-      height: 88%;
+      width: 92%;
+      height: 92%;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.58);
       border-radius: 24px;
       background: #ece9df;
       box-shadow: var(--shadow);
-      padding: 0;
-      cursor: pointer;
       transform: rotate(-3deg);
-      transition: box-shadow 0.55s ease;
+      transition: box-shadow 0.55s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .key-card:hover {
+    .hero-local-photo:hover {
+      transform: rotate(-1deg) translateY(-3px);
       box-shadow: 0 34px 70px rgba(5, 10, 8, 0.36);
     }
-    .key-card img {
-      position: absolute;
-      inset: 0;
+    .hero-local-photo img {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(1.02);
-      transition: opacity 45ms linear, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .key-card img.is-active { opacity: 1; transform: scale(1); }
-    .key-card:hover img.is-active { transform: scale(1.025); }
-    .key-caption {
+    .hero-local-photo:hover img { transform: scale(1.025); }
+    .hero-caption {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -259,7 +252,7 @@
       color: var(--muted);
       font-size: 14px;
     }
-    .key-caption strong { color: var(--brass-bright); }
+    .hero-caption strong { color: var(--brass-bright); }
 
     .section { padding: 104px 0; }
     .section-header {
@@ -721,7 +714,7 @@
       .hero h1 { max-width: none; font-size: clamp(43px, 13vw, 64px); }
       .hero-lead { margin-left: auto; margin-right: auto; font-size: 17px; }
       .hero-actions { justify-content: center; }
-      .key-stage { max-width: 430px; }
+      .hero-photo-stage { max-width: 430px; }
       .section { padding: 76px 0; }
       .section-header { display: block; }
       .section-header p { margin-top: 18px; }
@@ -777,8 +770,8 @@
       .hero h1 { font-size: clamp(40px, 13.5vw, 58px); }
       .hero-actions { flex-direction: column; width: 100%; }
       .action { width: 100%; }
-      .key-stage { max-width: 360px; }
-      .key-caption { font-size: 12px; }
+      .hero-photo-stage { max-width: 360px; }
+      .hero-caption { font-size: 12px; }
       .service-grid { grid-template-columns: 1fr; }
       .service-card { min-height: 220px; border-right: 0; border-bottom: 1px solid #c9c5b9; }
       .service-card:last-child { border-bottom: 0; }
@@ -842,17 +835,14 @@
           </div>
         </div>
 
-        <div class="key-showcase" aria-label="Llave con telemando">
-          <div class="key-orbit" aria-hidden="true"></div>
-          <div class="key-stage">
-            <button class="key-card" id="keyCard" type="button" aria-label="Mostrar llave con control desplegado" aria-pressed="false">
-              <img class="key-frame is-active" src="assets/1.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
-              <img class="key-frame" src="assets/llave-media-abierto.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
-              <img class="key-frame" src="assets/3.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
-              <img class="key-frame" src="assets/4.jpg" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
-            </button>
+        <div class="hero-showcase">
+          <div class="hero-orbit" aria-hidden="true"></div>
+          <div class="hero-photo-stage">
+            <figure class="hero-local-photo">
+              <img src="assets/local-hero-2.jpeg" alt="Fachada de Cerrajería Gonzalito en Nogoyá, con una llave con telemando en primer plano" fetchpriority="high" decoding="async">
+            </figure>
           </div>
-          <div class="key-caption"><span>Llave con chip</span><strong>Programación inmediata</strong></div>
+          <div class="hero-caption"><span>Llave con chip</span><strong>Programación inmediata</strong></div>
         </div>
       </div>
     </section>
@@ -1015,90 +1005,12 @@
   <script src="contact-actions.js"></script>
   <script>
     const header = document.getElementById('siteHeader');
-    const keyCard = document.getElementById('keyCard');
-    const keyFrames = Array.from(keyCard.querySelectorAll('.key-frame'));
     const contactForm = document.getElementById('contactForm');
     const COORDS = [-59.784233, -32.401432];
-    let activeKeyFrame = 0;
-    let keyFrameTarget = 0;
-    let keyFrameTimer = null;
-
-    const showKeyFrame = (index) => {
-      keyFrames.forEach((frame, frameIndex) => {
-        frame.classList.toggle('is-active', frameIndex === index);
-      });
-      activeKeyFrame = index;
-    };
-
-    const animateKeyTo = (target) => {
-      keyFrameTarget = target;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        window.clearTimeout(keyFrameTimer);
-        keyFrameTimer = null;
-        showKeyFrame(target);
-        return;
-      }
-      if (activeKeyFrame === target) {
-        window.clearTimeout(keyFrameTimer);
-        keyFrameTimer = null;
-        return;
-      }
-      if (keyFrameTimer !== null) return;
-
-      const advance = () => {
-        if (activeKeyFrame === keyFrameTarget) {
-          keyFrameTimer = null;
-          return;
-        }
-        showKeyFrame(activeKeyFrame + Math.sign(keyFrameTarget - activeKeyFrame));
-        if (activeKeyFrame === keyFrameTarget) {
-          keyFrameTimer = null;
-          return;
-        }
-        keyFrameTimer = window.setTimeout(advance, 240);
-      };
-      advance();
-    };
 
     const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 24);
     updateHeader();
     window.addEventListener('scroll', updateHeader, { passive: true });
-
-    keyCard.addEventListener('click', () => {
-      const isOpen = keyCard.getAttribute('aria-pressed') !== 'true';
-      keyCard.classList.toggle('is-open', isOpen);
-      keyCard.setAttribute('aria-pressed', String(isOpen));
-      keyCard.setAttribute('aria-label', isOpen
-        ? 'Mostrar llave con control plegado'
-        : 'Mostrar llave con control desplegado');
-      animateKeyTo(isOpen ? keyFrames.length - 1 : 0);
-    });
-
-    keyCard.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse' && keyCard.getAttribute('aria-pressed') !== 'true') {
-        animateKeyTo(keyFrames.length - 1);
-      }
-    });
-
-    keyCard.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse'
-        && keyCard.getAttribute('aria-pressed') !== 'true'
-        && document.activeElement !== keyCard) {
-        animateKeyTo(0);
-      }
-    });
-
-    keyCard.addEventListener('focus', () => {
-      if (keyCard.getAttribute('aria-pressed') !== 'true') {
-        animateKeyTo(keyFrames.length - 1);
-      }
-    });
-
-    keyCard.addEventListener('blur', () => {
-      if (keyCard.getAttribute('aria-pressed') !== 'true' && !keyCard.matches(':hover')) {
-        animateKeyTo(0);
-      }
-    });
 
     contactForm.addEventListener('submit', (event) => {
       event.preventDefault();

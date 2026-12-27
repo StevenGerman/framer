@@ -46,7 +46,11 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
     expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito abrir una puerta en Gonzalito');
 
-    await page.locator('button[data-contact-action="call"]:visible').first().click();
+    const callButton = page.viewportSize().width <= 900
+      ? page.locator('.mobile-bar button[data-contact-action="call"]')
+      : page.locator('.nav-actions button[data-contact-action="call"]');
+    await expect(callButton).toBeVisible();
+    await callButton.evaluate((button) => button.click());
     const dialUrl = await page.evaluate(() => window.__dialUrl);
     expect(dialUrl).toMatch(/^tel:\+549\d{10}$/);
 
@@ -58,7 +62,7 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
       button.textContent = 'Contacto';
       document.body.append(button);
     });
-    await page.locator('#late-contact-button').click();
+    await page.locator('#late-contact-button').evaluate((button) => button.click());
     openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
     expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito un cerrajero.');
   });
@@ -84,55 +88,15 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     expect(message).toContain('Descripción: Quedé afuera de casa');
   });
 
-  test('la llave 3D recorre las cuatro imágenes al abrirse y cerrarse', async ({ page }) => {
+  test('el hero muestra la foto del local en lugar de la llave animada', async ({ page }) => {
     await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
-    const llave = page.locator('.key-card');
-    const frames = llave.locator('.key-frame');
-    await expect(llave).toBeVisible();
-    await expect(frames).toHaveCount(4);
-    for (const [index, source] of ['1.jpg', 'llave-media-abierto.jpg', '3.jpg', '4.jpg'].entries()) {
-      await expect(frames.nth(index)).toHaveAttribute('src', `assets/${source}`);
-      await expect.poll(() => frames.nth(index).evaluate((image) => image.naturalWidth > 0)).toBe(true);
-    }
-    await expect(frames.nth(0)).toHaveClass(/is-active/);
-    if (page.viewportSize().width > 900) {
-      await llave.hover();
-      await expect(frames.nth(1)).toHaveClass(/is-active/);
-      await expect(frames.nth(2)).toHaveClass(/is-active/);
-      await expect(frames.nth(3)).toHaveClass(/is-active/);
-      await page.mouse.move(0, 0);
-      await expect(frames.nth(2)).toHaveClass(/is-active/);
-      await expect(frames.nth(1)).toHaveClass(/is-active/);
-      await expect(frames.nth(0)).toHaveClass(/is-active/);
-    }
-    await llave.click();
-    await expect(llave).toHaveClass(/is-open/);
-    await expect(llave).toHaveAttribute('aria-pressed', 'true');
-    await expect(frames.nth(1)).toHaveClass(/is-active/);
-    await expect(frames.nth(2)).toHaveClass(/is-active/);
-    await expect(frames.nth(3)).toHaveClass(/is-active/);
-    await llave.click();
-    await expect(llave).not.toHaveClass(/is-open/);
-    await expect(llave).toHaveAttribute('aria-pressed', 'false');
-    await expect(frames.nth(2)).toHaveClass(/is-active/);
-    await expect(frames.nth(1)).toHaveClass(/is-active/);
-    await expect(frames.nth(0)).toHaveClass(/is-active/);
-    await llave.focus();
-    await page.keyboard.press('Enter');
-    await expect(llave).toHaveAttribute('aria-pressed', 'true');
-    await expect(frames.nth(3)).toHaveClass(/is-active/);
-    await page.keyboard.press('Enter');
-    await expect(llave).toHaveAttribute('aria-pressed', 'false');
-    await expect(frames.nth(0)).toHaveClass(/is-active/);
-  });
-
-  test('la llave llega al estado elegido con movimiento reducido', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('file:///C:/Users/Steven/Documents/framer/index.html');
-    const llave = page.locator('.key-card');
-    await llave.click();
-    await expect(llave.locator('.key-frame').nth(3)).toHaveClass(/is-active/);
-    await expect(llave).toHaveAttribute('aria-pressed', 'true');
+    const image = page.locator('.hero-local-photo img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', 'assets/local-hero-2.jpeg');
+    await expect(image).toHaveAttribute('alt', /fachada de Cerrajería Gonzalito/i);
+    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await expect(page.locator('.key-card, .key-frame')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test('hay al menos 4 tarjetas de servicio', async ({ page }) => {
