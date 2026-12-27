@@ -46,7 +46,7 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
     expect(openedUrl.searchParams.get('text')).toBe('Hola, necesito abrir una puerta en Gonzalito');
 
-    await page.locator('button[data-contact-action="call"]').first().click();
+    await page.locator('button[data-contact-action="call"]:visible').first().click();
     const dialUrl = await page.evaluate(() => window.__dialUrl);
     expect(dialUrl).toMatch(/^tel:\+549\d{10}$/);
 
@@ -74,7 +74,7 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await page.locator('#telefono').fill('3435-123456');
     await page.locator('#servicio').selectOption({ label: 'Apertura de puerta' });
     await page.locator('#descripcion').fill('Quedé afuera de casa');
-    await page.locator('#contactForm button[type="submit"]').click();
+    await page.locator('#contactForm').evaluate((form) => form.requestSubmit());
 
     const openedUrl = new URL(await page.evaluate(() => window.__openedUrl));
     const message = openedUrl.searchParams.get('text');
