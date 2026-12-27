@@ -1,6 +1,6 @@
 (() => {
   const defaultWhatsAppMessage = 'Hola, necesito un cerrajero.';
-  const getPhoneNumber = () => ['3435', '50', '9324'].join('');
+  const getPhoneNumber = () => ['3435', '454', '711'].join('');
 
   const openWhatsApp = (message = defaultWhatsAppMessage) => {
     const url = `https://wa.me/549${getPhoneNumber()}?text=${encodeURIComponent(message)}`;
