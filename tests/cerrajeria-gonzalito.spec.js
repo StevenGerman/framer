@@ -79,10 +79,10 @@ test.describe('Cerrajería Gonzalito - Landing Page', () => {
     await expect(mapSection.locator('#place-card')).toContainText('Cerrajería Gonzalito');
     await expect(mapSection.locator('#place-card')).toContainText('Contín y Lavalle');
     await expect(mapSection.locator('#place-card')).toContainText('domingos: urgencias');
+    const closeButton = mapSection.locator('#place-card-close');
+    await expect(closeButton).toBeFocused();
     await expect(mapSection.locator('#place-card a[href="tel:+543435509324"]')).toHaveText('Llamar');
     await expect(mapSection.locator('#place-card a[href*="google.com/maps/dir"]')).toHaveText('Cómo llegar');
-    const closeButton = mapSection.locator('#place-card-close');
-    await closeButton.focus({ preventScroll: true });
     await page.keyboard.press('Enter');
     await expect(mapSection.locator('#place-card')).toBeHidden();
   });

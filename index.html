@@ -493,6 +493,8 @@
       background: transparent;
       cursor: pointer;
     }
+    .map-marker:focus-visible { outline: none; }
+    .map-marker:focus-visible .marker-drop { outline: 3px solid #B3261E; outline-offset: 5px; }
     .marker-drop {
       position: relative;
       display: block;
@@ -578,6 +580,10 @@
       cursor: pointer;
     }
     .place-card-close:hover { background: rgba(201, 84, 58, 0.12); }
+    .place-card-close:focus-visible, .place-card-action:focus-visible {
+      outline-color: #B3261E;
+      outline-offset: 3px;
+    }
     .place-card-actions {
       display: flex;
       gap: 9px;
@@ -1262,6 +1268,7 @@
         }
         placeCard.hidden = false;
         markerElement.setAttribute('aria-expanded', 'true');
+        closePlaceCard.focus();
       };
       const hidePlaceCard = () => {
         placeCard.hidden = true;
